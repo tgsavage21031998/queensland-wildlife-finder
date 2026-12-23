@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Queensland wildlife finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a field guide tourists carry on a trip
+   IDEA a national park field guide and visitor-centre board: search, then a card per place or animal
+   PICTURE the live results list itself, plus a coast "south to north" line of region stops and a 12-month strip on animal pages
+   COLOUR ground white / deep bush at night, eucalyptus green bands, sunset orange accent, pale care tint for safety
+   TYPE Archivo 800 display + Atkinson Hyperlegible text (made for low vision)
+   LAYOUT laptop: title band, search panel, region line, places grid beside animal list; phone: one column in the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a15);--ink:light-dark(#18231d,#e8efe9);--muted:light-dark(#4b5751,#b4c2b9);--green:light-dark(#255443,#7cc4a3);--greenbg:light-dark(#255443,#173b2f);--onband:#ffffff;--soft:light-dark(#e9f1ec,#1b2d25);--card:light-dark(#f6f4ef,#16241e);--line:light-dark(#d6d0c3,#2e4338);--accent:light-dark(#a9471a,#f39a6b);--care:light-dark(#fbe9dd,#3a2418);--careink:light-dark(#5a240a,#ffd9c4);--warn:light-dark(#fff1c9,#3a3216);--warnink:light-dark(#4d3800,#ffe6a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green)}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--greenbg);color:var(--onband);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.top h1{font-size:clamp(34px,5.5vw,52px);font-weight:800}
+.top p{margin:.5rem 0 0;font-size:18px;max-width:40rem;color:#e3efe8}
+.draft{display:inline-block;margin-top:14px;background:var(--warn);color:var(--warnink);padding:6px 12px;border-radius:10px;font-size:15px;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;margin-top:20px;position:relative}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+input,select{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;padding:0 14px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.lineTitle{font-size:14px;font-weight:700;color:var(--muted);margin:18px 0 6px}
+.stops{display:flex;gap:0;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.stop{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 14px 0 0;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;min-height:56px;position:relative}
+.stop::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--green);opacity:.35}
+.stop:last-child::before{right:auto;width:20px}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--green);position:relative}
+.stop[aria-pressed=true] .dot{background:var(--accent);border-color:var(--accent)}
+.stop span:last-child{font-size:14px;font-weight:700;max-width:9.5em;line-height:1.25}
+.stop[aria-pressed=true] span:last-child{color:var(--accent)}
+.count{font-size:16px;color:var(--muted);margin:22px 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--green)}
+.card h3{font-size:19px}
+.meta{font-size:14px;color:var(--muted)}
+.tag{align-self:flex-start;justify-self:start;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.in{background:var(--green);color:var(--bg)}
+.off{background:var(--care);color:var(--careink)}
+.unk{background:var(--warn);color:var(--warnink)}
+.list{display:grid;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px}
+.li b{display:block}
+.more{margin-top:12px;height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--green);background:var(--bg);color:var(--green);font:inherit;font-weight:700;cursor:pointer}
+.empty{padding:18px;border-radius:16px;background:var(--card);border:1px dashed var(--line)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#fff}
+.detail h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.sec{display:grid;gap:10px;margin-top:26px}
+.sec h2{font-size:24px}
+.box{border-radius:16px;padding:16px 18px}
+.carebox{background:var(--care);color:var(--careink)}
+.warnbox{background:var(--warn);color:var(--warnink)}
+.softbox{background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.fact span{display:block;font-size:13px;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.m{height:54px;border-radius:8px;background:var(--soft);display:flex;align-items:flex-end;justify-content:center;font-size:13px;font-weight:700;padding-bottom:4px;color:var(--muted)}
+.m.on{background:var(--green);color:var(--bg)}
+.m.sel{outline:3px solid var(--accent);outline-offset:2px}
+ul{margin:0;padding-left:22px}
+li{margin:4px 0}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{color:var(--muted);font-size:15px}
+.ws{display:grid;gap:0;border:2px solid #000;max-width:520px;font-family:Archivo,system-ui,sans-serif;font-weight:700;--fs:17px}
+.ws span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:var(--fs);border:1px solid #ddd}
+.ws span.hit{background:#ffe08a}
+.ws.lp{--fs:24px;max-width:620px}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin-top:12px;font-size:16px}.wlist.lp{font-size:22px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cw{display:grid;--cs:30px;gap:0;width:max-content}.cw.lp{--cs:42px}
+.cw span{width:var(--cs);height:var(--cs)}.cw span.c{border:1.5px solid #000;margin:-0.75px;position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:#fff}
+.cw.lp span.c{font-size:22px}.cw i{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal;font-weight:700}.cw.lp i{font-size:12px}
+.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;font-size:15px}.clues.lp{font-size:21px}.clues ol{margin:4px 0 0;padding-left:26px}
+.dots{width:100%;max-width:560px;display:block;margin:0 auto;background:#fff}
+.silfill *{fill:#fff!important;stroke:none!important}.silfill.ans *{fill:#e8e8e8!important}
+.silline *{fill:none!important;stroke:#000!important;stroke-width:3px!important;vector-effect:non-scaling-stroke}
+.silline.thin *{stroke-width:1.8px!important}
+.lpsheet{font-size:20px}.lpsheet h3{font-size:32px}.lp{font-size:21px}
+.ktable.lp td,.ktable.lp th{font-size:19px;padding:10px 4px}
+.hero{margin:0 0 18px}.hero img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:16px;background:var(--soft)}
+.hero figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.thumb{width:64px;height:52px;border-radius:8px;object-fit:contain;flex:none;background:var(--soft)}
+.li>span:first-of-type{flex:1}.li .lead{display:flex;gap:12px;align-items:center}
+.kidsLink{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;min-height:56px}
+.explore{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.explore a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;min-height:56px}
+.explore a span{font-weight:400;font-size:14px;color:var(--muted)}
+ol.steps{margin:0;padding-left:24px}ol.steps li{margin:6px 0}
+.kidsLink span{font-weight:400;color:var(--muted);font-size:15px;display:block}
+.sheet{background:#fff;color:#000;border-radius:14px;padding:18px;border:1px solid var(--line);margin-top:18px;font-size:15px}
+.sheet h3{font-size:24px;color:#000}
+.sheet .kb{display:inline-block;width:16px;height:16px;border:2px solid #000;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.sheet .prom{border:2px solid #000;border-radius:12px;padding:10px 12px;margin:10px 0}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kcell{border:1.5px solid #000;border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.kcell b{font-family:Archivo,system-ui,sans-serif;font-size:17px}
+.kdraw{height:80px;border:1px dashed #777;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#555;font-size:13px;text-align:center;padding:0 6px}
+.kticks{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.ktable{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.ktable th{text-align:left;border-bottom:2px solid #000;padding:6px}
+.ktable td{border-bottom:1px solid #999;padding:6px;vertical-align:top}
+.scroll{overflow-x:auto}
+.ktable.t{min-width:0;table-layout:fixed}.ktable.t th:first-child{width:38%}.ktable.t th,.ktable.t td{padding:6px 3px;font-size:13px}.ktable.t td:not(:first-child){border-left:1px solid #999}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;margin-top:8px}
+.picks label{font-weight:400;display:flex;gap:8px;align-items:center;min-height:40px;margin:0}
+.picks input{width:22px;height:22px}
+@media print{header,footer,.noprint{display:none!important}main{padding:0!important}.sheet{border:0;margin:0;padding:0}}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kgrid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.m{height:44px;font-size:12px}}
+</style>
+<meta name="description" content="Find Australian wildlife in Queensland: places, walks, animals, garden visitors, rock pools and activities for kids.">
+</head>
+<body>
+
+<header class="band top"><div class="wrap" id="head">
+  <h1>Queensland wildlife finder</h1>
+  <p>Search places, walks and animals across Queensland, and see what's usually around in the month you visit.</p>
+  <div class="draft">Draft prototype. Content isn't checked yet, so don't use it to plan a real trip.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap" id="app"><p style="margin-top:40px">Loading Queensland places and animals…</p></div></main>
+
+<footer class="band"><div class="wrap">
+  <p>Draft content written for review by local naturalists and Queensland Parks and Wildlife Service. Walk distances and times are still to be added from park pages. Chances (Good chance, Possible, Rare) will come from Atlas of Living Australia sightings data.</p>
+  <p>Injured wildlife in Queensland: 1300 ANIMAL (1300 264 625). In an emergency call 000.</p>
+  <p><a href="#about">About</a> · <a href="#privacy">Privacy</a> · <a href="#credits">Photo and picture credits</a></p>
+</div></footer>
+
+<script>
+{
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const COAST=['seq','fraser','capricorn','mackay','townsville','cassowary-coast','tablelands','daintree'];
+const INLAND=['southern-inland','central-highlands','outback'];
+const KIND={walk:'Walk',place:'Place',water:'Best seen on a tour or boat',sanctuary:'Sanctuary (not a wild sighting)'};
+const GROUP={mammal:'Mammal',bird:'Bird',reptile:'Reptile',frog:'Frog',marine:'Sea life',other:'Insects and more'};
+const ACTIVE={diurnal:'Active by day',nocturnal:'Active at night',crepuscular:'Active at dawn and dusk'};
+const TYPES=[['all','Everything'],['places','Places'],['walk','Walks'],['water','Tours and boats'],['animals','Animals']];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={q:'',month:0,region:'',type:'all',moreP:false,moreA:false};
+let D=null,R={},S={},P=[];
+const app=document.getElementById('app');
+const head=document.getElementById('head');
+const headHome=head.innerHTML;
+
+function status(months){
+  if(!st.month)return '';
+  if(!months)return `<span class="tag unk">Season to check</span>`;
+  return months.includes(st.month)?`<span class="tag in">Usually around in ${MONTHS[st.month-1]}</span>`:`<span class="tag off">Not usually in ${MONTHS[st.month-1]}</span>`;
+}
+function rank(months){if(!st.month)return 0;if(!months)return 1;return months.includes(st.month)?0:2}
+function visibleAt(p){return p.species.filter(e=>e.show_at!=='region')}
+function placeText(p){const r=R[p.region];return [p.name,p.summary,r.name,r.includes,...visibleAt(p).map(e=>S[e.id].name)].join(' ').toLowerCase()}
+function animalText(s){return [s.name,s.scientific,GROUP[s.group],...s.regions.map(r=>R[r].name+' '+R[r].includes)].join(' ').toLowerCase()}
+
+function home(){
+  head.innerHTML=headHome;
+  app.innerHTML=`
+  <form class="panel" id="f" role="search">
+    <div class="row">
+      <div><label for="q">Search a place, town or animal</label><input id="q" type="search" list="sugg" autocomplete="off" placeholder="For example Toowoomba, platypus or Forts Walk" value="${esc(st.q)}"><datalist id="sugg">${[...D.towns.map(t=>t.name),...P.map(p=>p.name),...D.species.map(s=>s.name)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div><label for="month">When are you going?</label><select id="month"><option value="0">Any month</option>${MONTHS.map((m,i)=>`<option value="${i+1}"${st.month===i+1?' selected':''}>${m}</option>`).join('')}</select></div>
+    </div>
+    <div class="chips" role="group" aria-label="Show">${TYPES.map(([k,l])=>`<button type="button" class="chip" data-type="${k}" aria-pressed="${st.type===k}">${l}</button>`).join('')}</div>
+  </form>
+  <a class="kidsLink" href="#kids"><span><b style="font-weight:700;color:var(--ink)">Make a kids' wildlife checklist</b><span>For a trip, your garden or the schoolyard, with a class tally sheet for teachers</span></span><span aria-hidden="true">→</span></a>
+  <nav class="explore" aria-label="More to explore">
+    <a href="#guide-garden">Wildlife-friendly gardens<span>Bring birds, frogs and bees to your garden or school</span></a>
+    <a href="#insects">Insects and minibeasts<span>Bees, beetles, butterflies and more</span></a>
+    <a href="#guide-snakes">Snakes: safety and first aid<span>What to do if you see a snake, and snakebite care</span></a>
+    <a href="#guide-teachers">For teachers<span>Five lesson plans using the checklists</span></a>
+    <a href="#guide-crocs">Crocodiles: be Crocwise<span>Where crocs live and how to stay safe</span></a>
+    <a href="#guide-rockpools">Rock pools<span>Sea stars, crabs and anemones at low tide</span></a>
+    <a href="#puzzles">Puzzles and activities<span>Wordsearches, crosswords, dot-to-dots and colouring in</span></a>
+    <a href="#guide-seniors">For seniors<span>Relaxing wildlife activities and large-print puzzles</span></a>
+  </nav>
+  <div class="lineTitle">Along the coast, south to north</div>
+  <div class="stops" role="group" aria-label="Coastal regions">${stops(COAST)}</div>
+  <div class="lineTitle">Inland</div>
+  <div class="stops" role="group" aria-label="Inland regions">${stops(INLAND)}</div>
+  <div id="res"></div>`;
+  const f=document.getElementById('f');
+  f.addEventListener('submit',e=>{e.preventDefault();document.getElementById('q').blur()});
+  document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;st.moreP=st.moreA=false;results()});
+  document.getElementById('month').addEventListener('change',e=>{st.month=+e.target.value;results()});
+  app.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{st.type=b.dataset.type;app.querySelectorAll('[data-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));results()}));
+  app.querySelectorAll('[data-region]').forEach(b=>b.addEventListener('click',()=>{st.region=st.region===b.dataset.region?'':b.dataset.region;app.querySelectorAll('[data-region]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.region===st.region));results()}));
+  results();
+}
+function stops(ids){return ids.map(id=>`<button type="button" class="stop" data-region="${id}" aria-pressed="${st.region===id}"><span class="dot"></span><span>${esc(R[id].name)}</span></button>`).join('')}
+
+function results(){
+  const q=st.q.trim().toLowerCase();
+  const showP=st.type!=='animals', showA=st.type==='all'||st.type==='animals';
+  const town=q.length>=3?(D.towns.find(t=>t.name.toLowerCase()===q)||D.towns.find(t=>t.name.toLowerCase().startsWith(q))):null;
+  let ps=P.filter(p=>(!st.region||p.region===st.region)&&(!q||placeText(p).includes(q)||(town&&p.region===town.region)));
+  if(st.type==='places')ps=ps.filter(p=>p.kind==='place'||p.kind==='sanctuary');
+  if(st.type==='walk'||st.type==='water')ps=ps.filter(p=>p.kind===st.type);
+  let as=D.species.filter(s=>(!st.region||s.regions.includes(st.region))&&(!q||animalText(s).includes(q)||(town&&s.regions.includes(town.region))));
+  const gs=D.garden.filter(g=>!g.same_as&&(!st.region||g.regions.includes(st.region))&&(!q||(g.name+' '+(g.scientific||'')+' '+GROUP[g.group]+' garden').toLowerCase().includes(q)||(town&&g.regions.includes(town.region))));
+  const rs=D.rockpool.filter(g=>(!st.region||g.regions.includes(st.region))&&(!q||(g.name+' '+(g.scientific||'')+' rock pool sea').toLowerCase().includes(q)||(town&&g.regions.includes(town.region))));
+  as=[...as,...gs.map(g=>({...g,garden:true,months:g.months||[1,2,3,4,5,6,7,8,9,10,11,12],iconic:false,likely_sensitive:false})),...rs.map(g=>({...g,months:[1,2,3,4,5,6,7,8,9,10,11,12],iconic:false,likely_sensitive:false}))];
+  if(st.month){ps.sort((a,b)=>inSeason(b)-inSeason(a))}
+  as.sort((a,b)=>rank(a.months)-rank(b.months)||(b.iconic-a.iconic)||a.name.localeCompare(b.name));
+  const where=st.region?` in ${R[st.region].name}`:'';
+  const pc=showP?ps.length:0,ac=showA?as.length:0;
+  const pShow=st.moreP?ps:ps.slice(0,12),aShow=st.moreA?as:as.slice(0,15);
+  document.getElementById('res').innerHTML=`
+  ${town?`<div class="box softbox" style="margin-top:18px">Showing places and animals in <b>${esc(R[town.region].name)}</b>, the area around ${esc(town.name)}.${town.edge?` ${esc(town.name)} is near the edge of this area, so nearby regions may be worth a look too.`:''}</div>${crocBox(town.region)}`:''}
+  <p class="count" aria-live="polite">${pc} place${pc===1?'':'s'} and ${ac} animal${ac===1?'':'s'}${esc(where)}${st.month?`, ${MONTHS[st.month-1]}`:''}</p>
+  ${pc+ac===0?`<div class="empty">We don't have that place yet. Try a nearby town, a national park or an animal such as koala, or choose a region above.</div>`:''}
+  <div class="cols" style="${showP&&showA?'':'grid-template-columns:minmax(0,1fr)'}">
+    ${showP&&pc?`<section><h2 style="font-size:26px;margin-bottom:12px">Places and walks</h2><div class="grid">${pShow.map(placeCard).join('')}</div>${ps.length>pShow.length?`<button class="more" data-more="P">Show all ${ps.length} places</button>`:''}</section>`:''}
+    ${showA&&ac?`<section><h2 style="font-size:26px;margin-bottom:12px">Animals</h2><div class="list">${aShow.map(animalRow).join('')}</div>${as.length>aShow.length?`<button class="more" data-more="A">Show all ${as.length} animals</button>`:''}</section>`:''}
+  </div>`;
+  document.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{st['more'+b.dataset.more]=true;results()}));
+}
+function inSeason(p){return visibleAt(p).filter(e=>e.months&&e.months.includes(st.month)).length}
+function placeCard(p){
+  const v=visibleAt(p);const n=st.month?inSeason(p):v.length;
+  return `<a class="card" href="#place-${p.id}"><span class="meta">${esc(KIND[p.kind])} · ${esc(R[p.region].name)}</span><h3>${esc(p.name)}</h3><span>${esc(p.summary)}</span>
+  <span class="tag${st.month&&n?' in':''}">${st.month?`${n} of ${v.length} animals usually around in ${MONTHS[st.month-1]}`:`${v.length} animal${v.length===1?'':'s'} to look for`}</span></a>`;
+}
+function animalRow(s){
+  return `<a class="li" href="#${s.rock?'rock':s.garden?'garden':'animal'}-${s.id}"><span class="lead">${thumb(s)}<span><b>${esc(s.name)}</b><span class="meta">${esc(GROUP[s.group])} · ${s.rock?'Rock pools':s.garden?'Gardens and schoolyards':esc(ACTIVE[s.active]||'')}${s.introduced?' · Introduced':''}</span></span></span>${status(s.months)||(s.likely_sensitive?'<span class="tag">Region only</span>':'')}</a>`;
+}
+
+function detailHead(kicker,title,sub){
+  head.innerHTML=`<a class="back" href="#">← Back to search</a><p style="margin:.6rem 0 .3rem;color:#cfe3d7;font-weight:700">${esc(kicker)}</p><h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}<div class="draft">Draft content. Not checked yet.</div>`;
+}
+function monthPick(){return `<label for="month2">Month of your visit</label><select id="month2" style="max-width:22rem"><option value="0">Any month</option>${MONTHS.map((m,i)=>`<option value="${i+1}"${st.month===i+1?' selected':''}>${m}</option>`).join('')}</select>`}
+
+function crocBox(rid){const c=R[rid].croc_country;if(!c)return '';return `<div class="box warnbox"><b>${c==='part'?'Parts of this region are croc country.':'This is croc country.'}</b> Saltwater crocodiles may be in any river, creek, beach or swamp. <a href="#guide-crocs">Be Crocwise</a></div>`}
+function placePage(p){
+  const r=R[p.region];detailHead(`${KIND[p.kind]} · ${r.name}`,p.name,p.summary);
+  const v=visibleAt(p),hidden=p.species.filter(e=>e.show_at==='region');
+  const w=p.walk;
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  ${crocBox(p.region)}
+  ${monthPick()}
+  <section class="sec"><h2>What you might see here</h2><div class="list">${v.map(e=>{const s=S[e.id];return `<a class="li" href="#animal-${s.id}"><span><b>${esc(s.name)}</b><span class="meta">${esc(e.season)} · ${esc(e.time)}</span>${e.show_at==='place-if-approved'?'<span class="tag unk" style="margin-top:4px">Needs your approval to show at this place</span>':''}</span>${status(e.months)}</a>`}).join('')}</div>
+  ${hidden.length?`<div class="box softbox"><b>Also in this region:</b> ${hidden.map(e=>`<a href="#animal-${e.id}">${esc(S[e.id].name)}</a>`).join(', ')}. To protect them, we only show the region, never the exact place.</div>`:''}</section>
+  ${w?`<section class="sec"><h2>The walk</h2><div class="facts">
+    <div class="fact"><span>Length</span>${esc({short:'Short (under about an hour)','half-day':'Half a day','full-day':'A full day'}[w.length]||'To check')}</div>
+    <div class="fact"><span>Distance</span>${w.distance_km?esc(w.distance_km+' km'):'To add from QPWS'}</div>
+    <div class="fact"><span>Time</span>${w.time?esc(w.time):'To add from QPWS'}</div>
+    <div class="fact"><span>How hard</span>${w.grade?esc(w.grade):'To add from QPWS'}</div></div>${w.note?`<p style="margin:0">${esc(w.note)}</p>`:''}</section>`:''}
+  <section class="sec"><h2>Before you go</h2><div class="box carebox"><ul>${p.before_you_go.map(b=>`<li>${esc(b)}</li>`).join('')}<li><b>In an emergency call 000.</b></li></ul></div></section>
+  <section class="sec"><h2>About this place</h2><div class="facts"><div class="fact"><span>Looked after by</span>${esc(p.land_manager)}</div><div class="fact"><span>Traditional Owners</span>${esc(p.traditional_owners)}</div><div class="fact"><span>Region</span><a href="#" data-goregion="${p.region}">${esc(r.name)}</a></div></div></section>
+  <details class="sec"><summary>Still to check before this goes live (${p.to_check.length})</summary><ul>${p.to_check.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+  </div>`;
+  wireDetail();
+}
+function animalPage(s){
+  detailHead(`${GROUP[s.group]} · ${ACTIVE[s.active]||''}`,s.name,s.scientific);
+  const ps=P.filter(p=>p.species.some(e=>e.id===s.id&&e.show_at!=='region'));
+  const sens=s.likely_sensitive;
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  ${photoFig(s)}
+  ${monthPick()}
+  <section class="sec"><h2>When to look</h2>
+    ${s.months?`<div class="months" role="img" aria-label="Usually around in ${s.months.map(m=>MONTHS[m-1]).join(', ')}">${MONTHS.map((m,i)=>`<div class="m${s.months.includes(i+1)?' on':''}${st.month===i+1?' sel':''}">${m.slice(0,3)}</div>`).join('')}</div>`:'<div class="box warnbox">Season still to check.</div>'}
+    <div class="facts"><div class="fact"><span>Best months</span>${esc(s.best_months)}</div><div class="fact"><span>Best time of day</span>${esc(s.best_time)}</div></div>
+    ${status(s.months)}
+  </section>
+  <section class="sec"><h2>About</h2><p style="margin:0">${esc(s.about)}</p><p style="margin:0"><b>Where it lives:</b> ${esc(s.habitat)}</p></section>
+  <section class="sec"><h2>Where to look</h2>
+    ${sens?`<div class="box softbox">To protect this animal, we only show the region, never exact places.${s.sensitive_note?` <span class="meta">${esc(s.sensitive_note)}</span>`:''}</div>`:''}
+    <div class="chips">${s.regions.map(r=>`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#" data-goregion="${r}">${esc(R[r].name)}</a>`).join('')}</div>
+    ${ps.length?`<div class="list">${ps.map(p=>{const e=p.species.find(x=>x.id===s.id);return `<a class="li" href="#place-${p.id}"><span><b>${esc(p.name)}</b><span class="meta">${esc(KIND[p.kind])} · ${esc(e.time)}</span>${e.show_at==='place-if-approved'?'<span class="tag unk" style="margin-top:4px">Needs your approval to show here</span>':''}</span>${status(e.months)}</a>`}).join('')}</div>`:''}
+  </section>
+  ${s.kid_fact?`<section class="sec"><h2>Fun fact</h2><div class="box softbox">${esc(s.kid_fact)}</div></section>`:''}
+  ${s.id==='carpet-python'?'<p style="margin:0"><a href="#guide-snakes">Snakes: staying safe and snakebite first aid</a></p>':''}
+  <section class="sec"><h2>Tips for spotting</h2><p style="margin:0">${esc(s.tips)}</p></section>
+  <section class="sec"><h2>Watch responsibly</h2><div class="box carebox">${esc(s.watch)}<br><b>Injured wildlife: call 1300 ANIMAL (1300 264 625).</b></div></section>
+  ${s.safety?`<section class="sec"><h2>Stay safe</h2><div class="box warnbox">${esc(s.safety)}<br><b>In an emergency call 000.</b></div></section>`:''}
+  </div>`;
+  wireDetail();
+}
+const ALLREG=[...COAST,...INLAND];
+function kidCandidates(reg,month){
+  return D.species.filter(s=>s.regions.includes(reg)&&(!month||(s.months&&s.months.includes(month))))
+    .map(s=>{const n=P.filter(p=>p.region===reg&&p.species.some(e=>e.id===s.id&&e.show_at!=='region')).length;
+      return [s,n*3+(s.iconic?2:0)-(s.far_away?2:0)-(s.likely_sensitive&&!s.iconic?4:0)]})
+    .sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name)).map(x=>x[0]);
+}
+function gardenCandidates(reg,month){
+  return D.garden.filter(g=>g.regions.includes(reg)&&(!month||!g.months||g.months.includes(month))&&(!st.kbirds||g.group==='bird'))
+    .map(g=>({...g,kid_fact:g.fact,kid_signs:g.signs}))
+    .sort((a,b)=>(a.far_away-b.far_away)||(a.introduced-b.introduced)||0);
+}
+function rockCandidates(reg){return D.rockpool.filter(g=>g.regions.includes(reg)).map(g=>({...g,kid_fact:g.fact,kid_signs:g.signs})).sort((a,b)=>a.far_away-b.far_away)}
+function kidsPage(){
+  if(!st.kreg)st.kreg=st.region||'townsville';
+  if(!st.kage)st.kage='young';
+  if(!st.kmode)st.kmode='trip';
+  const garden=st.kmode==='garden',rock=st.kmode==='rockpool';
+  if(!garden&&st.kage==='tally')st.kage='young';
+  const reg=st.kreg,month=st.month;
+  const cands=rock?rockCandidates(reg):garden?gardenCandidates(reg,month):kidCandidates(reg,month);
+  const key=st.kmode+'|'+reg+'|'+month+'|'+!!st.kbirds;
+  if(!st.kpick||st.kpickKey!==key){
+    const nat=cands.filter(g=>!g.introduced&&!g.far_away),birds=nat.filter(g=>g.group==='bird'),others=['mammal','reptile','frog','other'].map(k=>nat.find(g=>g.group===k)).filter(Boolean);
+    st.kpick=rock?cands.filter(g=>!g.far_away).slice(0,10).map(g=>g.id):garden?[...(st.kbirds?birds.slice(0,10):[...birds.slice(0,10-others.length),...others]),...cands.filter(g=>g.introduced&&!g.far_away).slice(0,2)].map(g=>g.id)
+      :cands.filter(s=>!(s.likely_sensitive&&!s.iconic)).slice(0,10).map(s=>s.id);
+    st.kpickKey=key}
+  const chosen=cands.filter(s=>st.kpick.includes(s.id));
+  head.innerHTML=`<a class="back" href="#">← Back to search</a><h1 style="margin-top:.4rem">Kids' wildlife checklist</h1><p>Choose a region and month. We'll pick animals that are usually around, with a fun fact and tick boxes for each.</p><div class="draft">Draft facts. Not checked yet.</div>`;
+  const where=R[reg].name,mname=month?MONTHS[month-1]:'';
+  const box='<span class="kb"></span>';
+  const ticks=`<div class="kticks"><span>${box}I saw it</span><span>${box}I heard it</span><span>${box}I found signs</span></div>`;
+  const promise=rock?`<div class="prom"><b>My rock pool promise</b><br>${box}I look but don't touch. ${box}I put rocks back the right way up. ${box}I leave animals and shells in the pool. ${box}I wear shoes and stay with a grown-up.</div>`:garden?`<div class="prom"><b>My wildlife friend promise</b><br>${box}I look but don't touch. ${box}I never feed wild animals. ${box}I leave nests and burrows alone. ${box}I'm quiet so animals aren't scared.</div>`
+    :`<div class="prom"><b>My wildlife friend promise</b><br>${box}I look but don't touch. ${box}I never feed animals. ${box}I stay on the path. ${box}I'm quiet so animals aren't scared.</div>`;
+  const intro=s=>s.introduced?' <small>(introduced)</small>':'';
+  const young=`<div class="kgrid">${chosen.map(s=>`<div class="kcell"><b>${esc(s.name)}${intro(s)}</b><div class="kdraw">${s.far_away?(s.rock?'<strong>Never touch</strong>':'<strong>Spot from far away with a grown-up</strong>'):s.caution?'<span>Draw it here<br><strong>Give it space</strong></span>':'Draw it here'}</div>${ticks}</div>`).join('')}</div>`;
+  const tally=`<div class="scroll"><table class="ktable t"><thead><tr><th>Animal</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Total</th></tr></thead><tbody>${chosen.map(s=>`<tr><td><b>${esc(s.name)}</b>${intro(s)}${s.far_away?'<br><small>Far away only</small>':''}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr><td><b>Something else</b><br>______________</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+  <p style="margin:12px 0 4px"><b>How to count</b></p><ul><li>Spend 10 minutes quietly in the same spot each day.</li><li>Make a tally mark for each animal you see or hear. If you're not sure it's a new one, don't count it twice.</li><li>On Friday, add up the totals. Which animal was seen most? Did the weather make a difference?</li></ul>
+  <p style="margin:12px 0 4px"><b>What we noticed this week</b></p><div class="kdraw" style="height:90px"></div>`;
+  const old=`<div class="scroll"><table class="ktable"><thead><tr><th>Animal</th><th>Fun fact</th><th>Look or listen for</th><th>Saw</th><th>Heard</th><th>Signs</th></tr></thead><tbody>${chosen.map(s=>`<tr><td><b>${esc(s.name)}</b>${intro(s)}${s.far_away?'<br><small>Far away, with a grown-up</small>':''}</td><td>${esc(s.kid_fact)}${s.caution?`<br><small><b>${esc(s.caution)}</b></small>`:''}</td><td>${esc(s.kid_signs)}</td><td>${box}</td><td>${box}</td><td>${box}</td></tr>`).join('')}</tbody></table></div>
+  <p style="margin:12px 0 4px"><b>Ranger challenges</b></p><ol style="margin:0;padding-left:22px"><li>Find a sign of an animal without seeing the animal.</li><li>Close your eyes and listen for one minute. How many different sounds?</li><li>Spot three different birds.</li><li>With a grown-up, look for eyes shining in a red torch at night.</li>${garden?'<li>Which animals on your list were brought here from overseas?</li>':''}</ol>`;
+  app.innerHTML=`<div class="detail noprint" style="padding-top:24px">
+    <div class="row"><div><label for="kreg">Region</label><select id="kreg">${ALLREG.map(r=>`<option value="${r}"${r===reg?' selected':''}>${esc(R[r].name)}</option>`).join('')}</select></div>
+    <div><label for="month3">Month</label><select id="month3"><option value="0">Any month</option>${MONTHS.map((m,i)=>`<option value="${i+1}"${month===i+1?' selected':''}>${m}</option>`).join('')}</select></div></div>
+    <div class="chips" role="group" aria-label="Where" style="margin-top:12px"><button type="button" class="chip" data-kmode="trip" aria-pressed="${!garden}">On a wildlife trip</button><button type="button" class="chip" data-kmode="garden" aria-pressed="${garden}">In my garden or schoolyard</button><button type="button" class="chip" data-kmode="rockpool" aria-pressed="${rock}">At the rock pools</button>${garden?`<button type="button" class="chip" data-kbirds aria-pressed="${!!st.kbirds}">Birds only</button>`:''}</div>
+    <div class="chips" role="group" aria-label="Sheet" style="margin-top:8px"><button type="button" class="chip" data-age="young" aria-pressed="${st.kage==='young'}">Younger (about 4 to 7)</button><button type="button" class="chip" data-age="old" aria-pressed="${st.kage==='old'}">Older (about 8 to 12)</button>${garden?`<button type="button" class="chip" data-age="tally" aria-pressed="${st.kage==='tally'}">Class tally for teachers</button>`:''}</div>
+    <details style="margin-top:8px"><summary>Choose animals (${chosen.length} of ${cands.length} chosen)</summary><div class="picks">${cands.map(s=>`<label><input type="checkbox" data-pick="${s.id}"${st.kpick.includes(s.id)?' checked':''}>${esc(s.name)}</label>`).join('')}</div></details>
+    <button type="button" class="more" id="printBtn">Print or save as PDF</button>
+  </div>
+  ${chosen.length?`<div class="sheet"><div style="font-size:13px;font-weight:700">${st.kage==='young'?'Younger explorers · about 4 to 7':st.kage==='old'?'Older explorers · about 8 to 12':'For teachers · whole class'}${garden?' · Garden and schoolyard':rock?' · Rock pools':''}</div>
+    <h3>${rock?(st.kage==='young'?'My rock pool hunt':'Rock pool checklist'):garden?(st.kage==='young'?'My garden wildlife hunt':st.kage==='old'?`Garden and schoolyard wildlife${mname?': '+mname:''}`:'Our schoolyard wildlife count'):(st.kage==='young'?`My ${esc(where)} wildlife hunt`:`${esc(where)} wildlife checklist${mname?': '+mname:''}`)}</h3>
+    <p style="margin:6px 0">${st.kage==='tally'?'Class ______________ &nbsp; Week starting ____________':'Name ______________________ &nbsp; Date ____________'}</p>${promise}${st.kage==='young'?young:st.kage==='old'?old:tally}
+    <p style="font-size:12px;margin:12px 0 0">Draft for testing: facts still to be checked by a naturalist. Injured wildlife in Queensland: 1300 ANIMAL (1300 264 625). Emergency: 000.</p></div>`
+  :`<div class="empty" style="margin-top:18px">${rock?'Rock pools are on the coast. Choose a coastal region.':`No animals are usually around in ${esc(where)} in ${esc(mname)} in our draft list. Try another month.`}</div>`}`;
+  document.getElementById('kreg').addEventListener('change',e=>{st.kreg=e.target.value;kidsPage()});
+  document.getElementById('month3').addEventListener('change',e=>{st.month=+e.target.value;kidsPage()});
+  app.querySelectorAll('[data-age]').forEach(b=>b.addEventListener('click',()=>{st.kage=b.dataset.age;kidsPage()}));
+  app.querySelectorAll('[data-kmode]').forEach(b=>b.addEventListener('click',()=>{st.kmode=b.dataset.kmode;kidsPage()}));
+  app.querySelectorAll('[data-kbirds]').forEach(b=>b.addEventListener('click',()=>{st.kbirds=!st.kbirds;kidsPage()}));
+  app.querySelectorAll('[data-pick]').forEach(c=>c.addEventListener('change',()=>{const id=c.dataset.pick;st.kpick=c.checked?[...st.kpick,id]:st.kpick.filter(x=>x!==id);const d=app.querySelector('details');const open=d&&d.open;kidsPage();const d2=app.querySelector('details');if(d2&&open)d2.open=true}));
+  document.getElementById('printBtn').addEventListener('click',()=>{try{window.print()}catch(e){}});
+}
+function boxHtml(b){const cls={warn:'warnbox',care:'carebox',soft:'softbox'}[b.kind]||'softbox';return `<div class="box ${cls}">${b.title?`<b>${esc(b.title)}</b><br>`:''}${b.text?esc(b.text):''}${b.list?`<ol class="steps">${b.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</div>`}
+function photoFig(x){const f=x.photo;if(!f)return '';return `<figure class="hero"><img src="${esc(f.src)}" alt="${esc(x.name)}" loading="lazy"><figcaption>Photo: ${esc(f.artist)} · <a href="${esc(f.licence_url||f.page)}">${esc(f.licence)}</a> · <a href="${esc(f.page)}">${esc(f.source||'Wikimedia Commons')}</a></figcaption></figure>`}
+function thumb(x){return x.photo?`<img class="thumb" src="${esc(x.photo.src)}" alt="" loading="lazy">`:''}
+function guidePage(g){
+  detailHead(g.kicker,g.title,'');
+  const extra=g.id==='teachers'?`<div class="box softbox"><b>Printable sheets for these lessons</b><br><a href="#kids" data-kpreset="tally">Class tally sheet</a> · <a href="#kids" data-kpreset="old">Older garden checklist</a> · <a href="#kids" data-kpreset="young">Younger garden checklist</a> · <a href="#guide-garden">Wildlife-friendly garden guide</a> · <a href="#guide-snakes">Snake safety guide</a></div>`
+    :g.id==='garden'?`<div class="box softbox"><a href="#kids" data-kpreset="young">Make a garden wildlife checklist</a> · <a href="#insects">Insects and minibeasts</a></div>`
+    :g.id==='seniors'?`<div class="box softbox"><b>Large-print sheets</b><br><a href="#puzzles" data-pzset="tally">Birds from my window tally</a> · <a href="#puzzles" data-pzset="wordsearch">Wordsearch</a> · <a href="#puzzles" data-pzset="crossword">Crossword</a> · <a href="#puzzles" data-pzset="dots">Dot-to-dot</a> · <a href="#puzzles" data-pzset="colour">Colouring in</a></div>`
+    :g.id==='rockpools'?`<div class="box softbox"><a href="#kids" data-kpreset="young" data-kmodeset="rockpool">Make a rock pool checklist</a> · <a href="#guide-crocs">Be Crocwise</a></div>`:'';
+  const rockList=g.id==='rockpools'?`<section class="sec"><h2>Rock pool animals</h2><div class="list">${D.rockpool.map(x=>`<a class="li" href="#rock-${x.id}"><span class="lead">${thumb(x)}<span><b>${esc(x.name)}</b><span class="meta">${esc(x.fact)}</span></span></span>${x.far_away?'<span class="tag off">Never touch</span>':''}</a>`).join('')}</div></section>`:'';
+  app.innerHTML=`<div class="detail" style="padding-top:24px"><p style="margin:0;font-size:19px">${esc(g.intro)}</p>${extra?`<div class="sec">${extra}</div>`:''}
+  ${g.sections.map(x=>`<section class="sec"><h2>${esc(x.h)}</h2>${x.box&&x.box_first?boxHtml(x.box):''}${(x.p||[]).map(t=>`<p style="margin:0">${esc(t)}</p>`).join('')}${x.list?`<ul>${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${x.steps?`<ol class="steps">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}${x.box&&!x.box_first?boxHtml(x.box):''}</section>`).join('')}
+  ${rockList}
+  </div>`;
+  app.querySelectorAll('[data-pzset]').forEach(a=>a.addEventListener('click',()=>{st.pzFor='large';st.pzType=a.dataset.pzset;st.pzAns=false}));
+  app.querySelectorAll('[data-kpreset]').forEach(a=>a.addEventListener('click',()=>{st.kmode=a.dataset.kmodeset||'garden';st.kage=a.dataset.kpreset;st.kpick=null}));
+}
+function gardenPage(g){
+  detailHead(g.rock?'Sea life · Rock pools':`${GROUP[g.group]} · ${g.introduced?'Introduced':'Native'} · Gardens and schoolyards`,g.name,g.scientific||'');
+  const ms=g.months||[1,2,3,4,5,6,7,8,9,10,11,12];
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  ${photoFig(g)}
+  ${g.introduced?`<div class="box warnbox"><b>Introduced.</b> This animal was brought to Australia from overseas.</div>`:''}
+  <section class="sec"><h2>Fun facts</h2><ul>${[g.fact,...(g.more||[])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
+  <section class="sec"><h2>Look or listen for</h2><p style="margin:0">${esc(g.signs)}</p></section>
+  ${g.caution||g.far_away?`<section class="sec"><h2>Stay safe</h2><div class="box warnbox">${g.far_away?(g.rock?'<b>Never touch.</b> ':'<b>Spot from far away with a grown-up.</b> '):''}${esc(g.caution||'')}</div>${g.id==='carpet-python'?'<p style="margin:0"><a href="#guide-snakes">Snakes: staying safe and snakebite first aid</a></p>':''}</section>`:''}
+  ${g.rock?`${g.help?`<section class="sec"><h2>Look after it</h2><div class="box carebox">${esc(g.help)}</div></section>`:''}<p style="margin:0"><a href="#guide-rockpools">Rock pool guide and safety</a></p>`
+  :`<section class="sec"><h2>${g.introduced?'In your garden':'Help it in your garden'}</h2><div class="box carebox">${esc(g.help)}</div><p style="margin:0"><a href="#guide-garden">Make your garden wildlife-friendly</a></p></section>`}
+  ${g.rock?'':`<section class="sec"><h2>When to look</h2><div class="months" role="img" aria-label="${g.months?'Usually seen in '+ms.map(m=>MONTHS[m-1]).join(', '):'Around all year'}">${MONTHS.map((m,i)=>`<div class="m${ms.includes(i+1)?' on':''}${st.month===i+1?' sel':''}">${m.slice(0,3)}</div>`).join('')}</div></section>`}
+  <section class="sec"><h2>Where in Queensland</h2><div class="chips">${g.regions.map(r=>`<span class="tag">${esc(R[r].name)}</span>`).join('')}</div>
+  ${g.same_as&&S[g.same_as]?`<p style="margin:0"><a href="#animal-${g.same_as}">Where to see the ${esc(S[g.same_as].name.toLowerCase())} on a wildlife trip</a></p>`:''}</section>
+  </div>`;
+}
+function insectsPage(){
+  detailHead('Gardens, schoolyards and the bush','Insects and minibeasts','Bees, beetles, butterflies, ants and more. Insects have six legs; look closely and you will find them everywhere.');
+  const g=D.garden.filter(x=>x.group==='other'),w=D.species.filter(x=>x.group==='other'&&!D.garden.some(y=>y.same_as===x.id));
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  <div class="box softbox">Going on a minibeast hunt? Use a magnifying glass and a soft paintbrush, never your fingers, and put everything back where you found it. <a href="#guide-teachers">Minibeast safari lesson</a></div>
+  <section class="sec"><h2>In gardens and schoolyards</h2><div class="list">${g.map(x=>`<a class="li" href="#garden-${x.id}"><span class="lead">${thumb(x)}<span><b>${esc(x.name)}</b><span class="meta">${esc(x.fact)}</span></span></span>${x.introduced?'<span class="tag unk">Introduced</span>':''}</a>`).join('')}</div></section>
+  <section class="sec"><h2>On wildlife trips</h2><div class="list">${w.map(x=>`<a class="li" href="#animal-${x.id}"><span class="lead">${thumb(x)}<span><b>${esc(x.name)}</b><span class="meta">${esc(x.kid_fact||'')}</span></span></span></a>`).join('')}</div></section>
+  </div>`;
+}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const PZ_THEMES={
+  'garden-birds':['Garden birds',()=>D.garden.filter(g=>g.group==='bird').map(g=>({name:g.name,fact:g.fact}))],
+  'insects':['Insects and minibeasts',()=>[...D.garden.filter(g=>g.group==='other'),...D.species.filter(s=>s.group==='other')].map(g=>({name:g.name,fact:g.fact||g.kid_fact}))],
+  'rockpools':['Rock pools',()=>D.rockpool.map(g=>({name:g.name,fact:g.fact}))],
+  'sea':['Sea life',()=>D.species.filter(s=>s.group==='marine'||/turtle|crocodile|pelican|sea-eagle|osprey/.test(s.id)).map(s=>({name:s.name,fact:s.kid_fact}))],
+  'icons':['Aussie animals',()=>D.species.filter(s=>s.iconic).map(s=>({name:s.name,fact:s.kid_fact}))],
+  'rainforest':['Rainforest',()=>D.species.filter(s=>/rainforest/i.test(s.habitat)).map(s=>({name:s.name,fact:s.kid_fact}))],
+  'outback':['Outback',()=>D.species.filter(s=>s.regions.includes('outback')).map(s=>({name:s.name,fact:s.kid_fact}))]
+};
+function pzWords(theme,maxLen){
+  const out=[],seen=new Set();
+  for(const it of PZ_THEMES[theme][1]()){
+    const base=it.name.replace(/\(.*?\)/g,'').trim();
+    let word=base.toUpperCase().replace(/[^A-Z]/g,''),label=base;
+    if(word.length>maxLen){const last=base.split(/[\s-]+/).pop();word=last.toUpperCase().replace(/[^A-Z]/g,'');label=last.charAt(0).toUpperCase()+last.slice(1)}
+    if(word.length<3||word.length>maxLen||[...seen].some(x=>x.startsWith(word)||word.startsWith(x)))continue;
+    seen.add(word);
+    const toks=base.toLowerCase().split(/[\s-]+/).filter(t=>t.length>=3).concat([label.toLowerCase()]);
+    let clue=it.fact||'';
+    for(const t of toks){clue=clue.replace(new RegExp('\\b'+t.replace(/[^a-z]/g,'')+'(e?s)?\\b','gi'),'_____')}
+    if(clue.toUpperCase().replace(/[^A-Z]/g,'').includes(word))continue;
+    out.push({word,label,clue});
+  }
+  return out;
+}
+function makeWordsearch(words,size,dirs,r){
+  const G=Array.from({length:size},()=>Array(size).fill('')),placed=[];
+  for(const w of words.slice().sort((a,b)=>b.word.length-a.word.length)){
+    let ok=false;
+    for(let t=0;t<400&&!ok;t++){
+      const [dr,dc]=dirs[Math.floor(r()*dirs.length)],L=w.word.length;
+      const r0=Math.floor(r()*size),c0=Math.floor(r()*size),er=r0+dr*(L-1),ec=c0+dc*(L-1);
+      if(er<0||er>=size||ec<0||ec>=size)continue;
+      let fit=true;for(let i=0;i<L;i++){const ch=G[r0+dr*i][c0+dc*i];if(ch&&ch!==w.word[i]){fit=false;break}}
+      if(!fit)continue;
+      const cells=[];for(let i=0;i<L;i++){G[r0+dr*i][c0+dc*i]=w.word[i];cells.push((r0+dr*i)+','+(c0+dc*i))}
+      placed.push({...w,cells});ok=true;
+    }
+  }
+  const A='ABCDEFGHIJKLMNOPRSTUWY';
+  const F=G.map(row=>row.map(ch=>ch||A[Math.floor(r()*A.length)]));
+  return {grid:F,placed};
+}
+function makeCrossword(words,r,max){
+  const N=31,G=Array.from({length:N},()=>Array(N).fill('')),D2=Array.from({length:N},()=>Array(N).fill(''));
+  const placed=[];
+  const fits=(w,r0,c0,dr,dc)=>{const L=w.length,er=r0+dr*(L-1),ec=c0+dc*(L-1);
+    if(r0<1||c0<1||er>N-2||ec>N-2)return -1;
+    if(G[r0-dr][c0-dc]||G[er+dr][ec+dc])return -1;
+    const dir=dr?'d':'a';let inter=0;
+    for(let i=0;i<L;i++){const rr=r0+dr*i,cc=c0+dc*i,ch=G[rr][cc];
+      if(ch){if(ch!==w[i]||D2[rr][cc].includes(dir))return -1;inter++}
+      else if(dr===0){if(G[rr-1][cc]||G[rr+1][cc])return -1}else{if(G[rr][cc-1]||G[rr][cc+1])return -1}}
+    return inter};
+  const put=(w,r0,c0,dr,dc)=>{for(let i=0;i<w.word.length;i++){const rr=r0+dr*i,cc=c0+dc*i;G[rr][cc]=w.word[i];D2[rr][cc]+=dr?'d':'a'}placed.push({...w,r:r0,c:c0,dir:dr?'down':'across'})};
+  const list=shuffle(words,r).sort((a,b)=>b.word.length-a.word.length);
+  const first=list.shift();put(first,15,Math.floor((N-first.word.length)/2),0,1);
+  for(const w of list){
+    if(placed.length>=max)break;
+    let best=null;
+    for(let rr=1;rr<N-1;rr++)for(let cc=1;cc<N-1;cc++){const ch=G[rr][cc];if(!ch)continue;
+      for(let i=0;i<w.word.length;i++){if(w.word[i]!==ch)continue;
+        for(const [dr,dc] of [[0,1],[1,0]]){const s=fits(w.word,rr-dr*i,cc-dc*i,dr,dc);if(s>0){const sc=s+r()*0.5;if(!best||sc>best.sc)best={sc,r0:rr-dr*i,c0:cc-dc*i,dr,dc}}}}}
+    if(best)put(w,best.r0,best.c0,best.dr,best.dc);
+  }
+  let r1=N,c1=N,r2=0,c2=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(G[i][j]){r1=Math.min(r1,i);c1=Math.min(c1,j);r2=Math.max(r2,i);c2=Math.max(c2,j)}
+  const starts={};let n=0;
+  placed.sort((a,b)=>a.r-b.r||a.c-b.c).forEach(p=>{const k=p.r+','+p.c;if(!starts[k])starts[k]=++n;p.num=starts[k]});
+  return {grid:G.slice(r1,r2+1).map(row=>row.slice(c1,c2+1)),starts:Object.fromEntries(Object.entries(starts).map(([k,v])=>{const [a,b]=k.split(',').map(Number);return [(a-r1)+','+(b-c1),v]})),placed};
+}
+const ART_SCENE={
+  leaf:(x,y,a)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.2" transform="rotate(${a} ${x} ${y})"/><path d="M${x-6},${y} L${x+6},${y}" transform="rotate(${a} ${x} ${y})"/>`,
+  sun:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return `<path d="M${(x+Math.cos(a)*(r+2)).toFixed(1)},${(y+Math.sin(a)*(r+2)).toFixed(1)} L${(x+Math.cos(a)*(r+5)).toFixed(1)},${(y+Math.sin(a)*(r+5)).toFixed(1)}"/>`}).join(''),
+  grass:(x,y)=>`<path d="M${x},${y} q-1,-4 -3,-6 M${x},${y} q0,-5 1,-8 M${x},${y} q1,-4 4,-6"/>`,
+  waves:(y)=>`<path d="M0,${y} ${[...Array(10)].map(()=>`q5,-3 10,0`).join(' ')}"/>`,
+  bubble:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,
+  weed:(x,y,h)=>`<path d="M${x},${y} c-3,-${h/4} 3,-${h/2} 0,-${h*3/4} c-2,-${h/8} 1,-${h/5} 0,-${h/4}"/><path d="M${x+3},${y} c3,-${h/4} -2,-${h/2} 1,-${h*0.6}"/>`,
+  flower:(x,y)=>[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*2.6).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*2.6).toFixed(1)}" r="2"/>`).join('')+`<circle cx="${x}" cy="${y}" r="1.2"/><path d="M${x},${y+4} L${x},${y+14}"/>`,
+  rock:(x,y,w)=>`<path d="M${x},${y} c${w*0.1},-${w*0.5} ${w*0.8},-${w*0.6} ${w},0 Z"/>`,
+  reed:(x,y,h)=>`<path d="M${x},${y} L${x},${y-h}"/><ellipse cx="${x}" cy="${y-h-3}" rx="1.4" ry="3.5"/>`,
+  ripple:(x,y,w)=>`<path d="M${x},${y} q${w/4},-2 ${w/2},0 q${w/4},2 ${w/2},0"/>`,
+  cloud:(x,y)=>`<path d="M${x},${y} a4,4 0 0,1 6,-3 a5,5 0 0,1 9,1 a3.5,3.5 0 0,1 2,6 Z"/>`,
+  lily:(x,y)=>`<path d="M${x},${y} m-7,0 a7,3 0 1,0 14,0 a7,3 0 1,0 -14,0 M${x},${y} L${x+6},${y-2}"/>`
+};
+const A=ART_SCENE;
+const DOTS={
+  koala:{label:'Koala',fact:'I sleep for most of the day, high up in a gum tree.',colours:'Koalas are grey with a white chest, fluffy white edges on their ears and a big black nose.',pattern:'fur',scene:()=>A.leaf(8,8,40)+A.leaf(92,10,-40)+A.leaf(6,90,-20)+A.leaf(94,92,20)},
+  kangaroo:{label:'Red kangaroo',fact:'I carry my baby, called a joey, in my pouch.',colours:'Red kangaroos are reddish-brown with a pale belly. Females are often blue-grey.',pattern:'fur',scene:()=>A.sun(12,12,5)+A.cloud(70,10)+A.grass(6,98)+A.grass(50,98)+A.grass(94,98)+`<path d="M0,92 q25,-6 50,0 q25,6 50,0"/>`},
+  platypus:{label:'Platypus',fact:'I am a mammal that lays eggs.',colours:'Platypuses are dark brown with a paler belly and a soft black bill.',pattern:'fur',scene:()=>A.ripple(8,16,20)+A.ripple(60,12,24)+A.reed(4,100,22)+A.reed(10,100,28)+A.reed(94,100,24)+A.bubble(30,86,1.5)+A.bubble(36,92,1)},
+  crocodile:{label:'Saltwater crocodile',fact:'I am the biggest reptile in the world.',colours:'Saltwater crocodiles are dark grey-green on top with a pale yellow belly.',pattern:'squares',scene:()=>A.sun(88,12,5)+A.reed(4,96,24)+A.reed(10,96,30)+A.reed(96,96,22)+A.waves(88)+A.waves(96)},
+  cockatoo:{label:'Sulphur-crested cockatoo',fact:'I lift the yellow crest on my head when I am excited.',colours:'White all over, with a bright yellow crest and a dark grey beak and feet.',pattern:'feathers',scene:()=>A.cloud(4,14)+A.cloud(78,90)+A.leaf(8,88,20)+A.leaf(92,8,-30)},
+  turtle:{label:'Green sea turtle',fact:'I can hold my breath for a long time underwater.',colours:'Green turtles are olive-brown and green on top, with a pale yellow belly.',pattern:'hex',scene:()=>A.bubble(8,10,2.5)+A.bubble(12,4,1.5)+A.bubble(92,90,2)+A.weed(4,100,26)+A.weed(96,100,22)},
+  butterfly:{label:'Cairns birdwing',fact:'I am Australia’s biggest butterfly.',colours:'Males are bright green and black with a yellow body. Females are black, white and yellow.',pattern:'circles',scene:()=>A.flower(8,84)+A.flower(18,90)+A.flower(86,86)+A.flower(94,80)+A.sun(10,10,4)},
+  seastar:{label:'Sea star',fact:'I can grow back a lost arm.',colours:'Sea stars can be blue, orange, red or purple, often with spots.',pattern:'dots',scene:()=>A.waves(3)+A.rock(0,100,18)+A.rock(82,100,18)+A.bubble(6,40,1.5)},
+  fish:{label:'Clownfish',fact:'I live among the stinging tentacles of a sea anemone without getting hurt.',colours:'Bright orange with three white stripes edged in black.',pattern:'scales',scene:()=>A.bubble(8,14,2)+A.bubble(6,8,1.3)+A.weed(8,100,18)+A.weed(90,100,20)+`<path d="M0,96 q25,-4 50,0 q25,4 50,0"/>`},
+  whale:{label:'Humpback whale',fact:'I sing long songs under the water.',colours:'Humpback whales are dark grey or black, often with white on their flippers and belly.',pattern:'lines',scene:()=>A.sun(86,12,5)+A.cloud(6,12)+A.waves(26)+A.bubble(20,78,2)+A.bubble(26,84,1.3)+A.bubble(80,80,1.6)},
+  echidna:{label:'Echidna',fact:'I lay eggs and lick up ants with my long sticky tongue.',colours:'Echidnas have cream spines with black tips, and dark brown fur underneath.',pattern:'fur',scene:()=>A.sun(10,10,4)+A.grass(4,96)+A.grass(96,96)+A.rock(70,96,16)+`<path d="M0,90 q50,-4 100,0"/>`},
+  emu:{label:'Emu',fact:'Emu dads sit on the eggs and look after the chicks.',colours:'Emus have shaggy grey-brown feathers, a blue-grey neck and dark legs.',pattern:'feathers',scene:()=>A.sun(88,10,5)+A.cloud(8,8)+A.grass(4,98)+A.grass(96,98)+`<path d="M0,94 q50,-4 100,0"/>`},
+  kookaburra:{label:'Laughing kookaburra',fact:'My call sounds like a big laugh.',colours:'Brown back and wings, cream head and belly, a dark stripe through the eye and a blue patch on the wing.',pattern:'feathers',scene:()=>A.leaf(8,10,30)+A.leaf(92,90,-30)+A.leaf(6,88,-20)+A.cloud(76,8)},
+  frog:{label:'Green tree frog',fact:'My call sounds like crawk crawk.',colours:'Bright green on top, with a creamy white belly and sometimes small white spots.',pattern:'dots',scene:()=>A.lily(12,94)+A.lily(86,92)+A.reed(4,96,22)+A.reed(96,96,26)+A.ripple(30,98,20)}
+};
+const SIMPLE_SHAPES=['koala','turtle','fish','whale','seastar','frog','platypus'];
+function artFor(k){return (D.art||{})[k]}
+function outlinePath(k){const o=artFor(k).outline;return 'M'+o.map(p=>p[0]+','+p[1]).join(' L')+' Z'}
+function silCredit(k){const a=artFor(k);const lic=/zero/.test(a.licence)?'CC0':/mark/.test(a.licence)?'Public domain':'CC BY';return `Silhouette: ${esc(a.attribution||'PhyloPic contributor')} · ${lic} · <a href="${esc(a.page)}">PhyloPic</a>`}
+function patternFor(kind){
+  const o=[];
+  if(kind==='scales'||kind==='feathers'){const s=kind==='scales'?6:4.5;for(let y=0,r=0;y<104;y+=s*0.7,r++)for(let x=(r%2)*s/2-s;x<104;x+=s)o.push(`<path d="M${x.toFixed(1)},${y.toFixed(1)} a${s/2},${s/2} 0 0,0 ${s},0"/>`)}
+  else if(kind==='hex'){const r=5,h=r*Math.sqrt(3);for(let y=0,i=0;y<106;y+=h/2,i++)for(let x=(i%2)*r*1.5;x<106;x+=r*3)o.push(`<path d="M${(x-r).toFixed(1)},${y.toFixed(1)} l${r/2},${(-h/2).toFixed(1)} h${r} l${r/2},${(h/2).toFixed(1)} l${-r/2},${(h/2).toFixed(1)} h${-r} Z"/>`)}
+  else if(kind==='dots'){for(let y=2;y<104;y+=5)for(let x=2+(y%10?2.5:0);x<104;x+=5)o.push(`<circle cx="${x}" cy="${y}" r="1.1"/>`)}
+  else if(kind==='circles'){for(let y=6;y<104;y+=12)for(let x=6+(y%24?6:0);x<104;x+=12)o.push(`<circle cx="${x}" cy="${y}" r="4"/><circle cx="${x}" cy="${y}" r="1.6"/>`)}
+  else if(kind==='lines'){for(let y=2;y<104;y+=3.5)o.push(`<path d="M0,${y} Q50,${y+3} 100,${y}"/>`)}
+  else if(kind==='squares'){for(let y=0;y<104;y+=4)for(let x=(y%8?2:0);x<104;x+=4)o.push(`<rect x="${x}" y="${y}" width="3.4" height="3.4" rx="0.8"/>`)}
+  else {for(let y=2;y<104;y+=3.6)for(let x=(y%7.2?1.8:0);x<104;x+=3.6)o.push(`<path d="M${x},${y} q0.9,-1.8 1.8,0"/>`)}
+  return o.join('');
+}
+function colouringSvg(key,detailed){
+  const sh=DOTS[key],a=artFor(key),d=outlinePath(key);
+  return `<svg class="dots" viewBox="0 0 100 100" role="img" aria-label="Colouring page: ${esc(sh.label)}">
+  <defs><clipPath id="clip-${key}"><path d="${d}"/></clipPath></defs>
+  <g fill="none" stroke="#000" stroke-width="${detailed?0.6:0.9}" stroke-linecap="round" stroke-linejoin="round">${sh.scene()}</g>
+  <path d="${d}" fill="#fff" stroke="none"/>
+  <g class="silfill">${a.nested}</g>
+  ${detailed?`<g clip-path="url(#clip-${key})" fill="none" stroke="#000" stroke-width="0.28">${patternFor(sh.pattern)}</g>`:''}
+  <g class="silline ${detailed?'thin':''}">${a.nested}</g>
+  </svg>`;
+}
+function rdp(pts,eps){if(pts.length<3)return pts;const [a,b]=[pts[0],pts[pts.length-1]];let dm=0,ix=0;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+  for(let i=1;i<pts.length-1;i++){const d=Math.abs(dy*pts[i][0]-dx*pts[i][1]+b[0]*a[1]-b[1]*a[0])/L;if(d>dm){dm=d;ix=i}}
+  if(dm>eps){const l=rdp(pts.slice(0,ix+1),eps),r=rdp(pts.slice(ix),eps);return l.slice(0,-1).concat(r)}return [a,b]}
+function dotPoints(k,n){
+  const o=artFor(k).outline,half=Math.floor(o.length/2);
+  const simp=e=>{const p=rdp(o.slice(0,half+1),e).concat(rdp(o.slice(half).concat([o[0]]),e).slice(1));p.pop();return p};
+  let lo=0.01,hi=20,best=simp(1);
+  for(let i=0;i<30;i++){const m=(lo+hi)/2,p=simp(m);best=p;if(p.length>n)lo=m;else hi=m;if(Math.abs(p.length-n)<=1)break}
+  const minGap=n>80?2.3:2.6,out=[];for(const p of best){if(!out.length||Math.hypot(p[0]-out[out.length-1][0],p[1]-out[out.length-1][1])>=minGap)out.push(p)}
+  return out}
+function dotsSvg(key,level,big){
+  const pts=dotPoints(key,{easy:30,medium:55,hard:100}[level]),n=pts.length;
+  const fs=({easy:4,medium:3,hard:2}[level])*(big?1.3:1),dr={easy:0.9,medium:0.7,hard:0.5}[level],off={easy:2.6,medium:2.2,hard:1.8}[level]*(big?1.2:1);
+  const cx=pts.reduce((a,p)=>a+p[0],0)/n,cy=pts.reduce((a,p)=>a+p[1],0)/n;
+  const L=pts.map(([x,y])=>{let dx=x-cx,dy=y-cy;const m=Math.hypot(dx,dy)||1;return [x+dx/m*off,y+dy/m*off]});
+  const need=fs*(level==='hard'?1.4:1.15);
+  for(let it=0;it<60;it++){let moved=false;
+    for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const dx=L[b][0]-L[a][0],dy=(L[b][1]-L[a][1])*1.6,d=Math.hypot(dx,dy);
+      if(d<need){const push=(need-d)/2,ux=d?dx/d:1,uy=d?dy/d:0;L[a][0]-=ux*push;L[a][1]-=uy*push/1.6;L[b][0]+=ux*push;L[b][1]+=uy*push/1.6;moved=true}}
+    for(let a=0;a<n;a++)for(let k=0;k<n;k++){const dx=L[a][0]-pts[k][0],dy=L[a][1]-pts[k][1],d=Math.hypot(dx,dy);
+      if(d<dr+fs*0.45){const push=dr+fs*0.45-d,ux=d?dx/d:1,uy=d?dy/d:0;L[a][0]+=ux*push;L[a][1]+=uy*push;moved=true}}
+    if(!moved)break}
+  const labels=pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${dr}" fill="#000"/><text x="${L[i][0].toFixed(1)}" y="${(L[i][1]+fs*0.35).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="#000"${i===0?' font-weight="700"':''}>${i+1}</text>`).join('');
+  return `<svg class="dots" viewBox="-4 -4 108 108" role="img" aria-label="Dot-to-dot puzzle, ${n} dots">${st.pzAns?`<g class="silfill ans">${artFor(key).nested}</g>`:''}${labels}</svg>`;
+}
+
+function puzzlesPage(){
+  if(!st.pzFor)st.pzFor='kids';if(!st.pzType)st.pzType='wordsearch';if(!st.pzTheme)st.pzTheme='garden-birds';if(!st.pzShape)st.pzShape='koala';if(st.pzSeed==null)st.pzSeed=1;if(!st.pzLevel)st.pzLevel='easy';if(!st.pzColour)st.pzColour='simple';
+  const big=st.pzFor==='large';
+  head.innerHTML=`<a class="back" href="#">← Back to search</a><h1 style="margin-top:.4rem">Puzzles and activities</h1><p>Wordsearches, crosswords, dot-to-dots, colouring-in pages and a bird tally to print. Choose children's or large print.</p><div class="draft">Draft. Facts still to be checked.</div>`;
+  const chip=(k,v,l,cur)=>`<button type="button" class="chip" data-pz="${k}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  const r=rng(st.pzSeed*7919+st.pzTheme.length*31+(big?3:0));
+  const title=PZ_THEMES[st.pzTheme][0];
+  let sheet='';
+  if(st.pzType==='wordsearch'){
+    const size=big?11:12,words=shuffle(pzWords(st.pzTheme,size),r).slice(0,big?8:12);
+    const ws=makeWordsearch(words,size,big?[[0,1],[1,0]]:[[0,1],[1,0],[1,1]],r),on=new Set(st.pzAns?ws.placed.flatMap(p=>p.cells):[]);
+    sheet=`<h3>${esc(title)} wordsearch</h3><p style="margin:4px 0 10px">Find these words. They go ${big?'across and down':'across, down and diagonally'}.</p>
+    <div class="ws ${big?'lp':''}" style="grid-template-columns:repeat(${size},1fr)">${ws.grid.map((row,i)=>row.map((ch,j)=>`<span class="${on.has(i+','+j)?'hit':''}">${ch}</span>`).join('')).join('')}</div>
+    <div class="wlist ${big?'lp':''}">${ws.placed.map(p=>`<span>${box()}${esc(p.label)}</span>`).join('')}</div>`;
+  }else if(st.pzType==='crossword'){
+    const cw=makeCrossword(pzWords(st.pzTheme,12),r,big?7:10),cols=cw.grid[0].length;
+    sheet=`<h3>${esc(title)} crossword</h3><div class="scroll"><div class="cw ${big?'lp':''}" style="grid-template-columns:repeat(${cols},var(--cs))">${cw.grid.map((row,i)=>row.map((ch,j)=>ch?`<span class="c">${cw.starts[i+','+j]?`<i>${cw.starts[i+','+j]}</i>`:''}${st.pzAns?ch:''}</span>`:'<span></span>').join('')).join('')}</div></div>
+    <div class="clues ${big?'lp':''}">${['across','down'].map(d=>`<div><b>${d==='across'?'Across':'Down'}</b><ol>${cw.placed.filter(p=>p.dir===d).sort((a,b)=>a.num-b.num).map(p=>`<li value="${p.num}">${esc(p.clue)} (${p.word.length})</li>`).join('')}</ol></div>`).join('')}</div>`;
+  }else if(st.pzType==='dots'){
+    const sh=DOTS[st.pzShape];
+    sheet=`<h3>Who am I? Join the dots</h3><p style="margin:4px 0 10px">${{easy:'Easy',medium:'Medium',hard:'Hard'}[st.pzLevel]} · Start at 1 and join the dots in order.</p>${dotsSvg(st.pzShape,st.pzLevel,big)}
+    <p class="${big?'lp':''}" style="margin:8px 0 0"><b>Clue:</b> ${esc(sh.fact)}</p>${st.pzAns?`<p style="margin:4px 0 0"><b>Answer:</b> ${esc(sh.label)}</p><p class="meta" style="margin:4px 0 0">${silCredit(st.pzShape)}</p>`:''}`;
+  }else if(st.pzType==='colour'&&st.pzColour==='illus'){
+    const list=(D.illustrations||[]),it=list.find(x=>x.id===st.pzIllus)||list[0];
+    sheet=it?`<h3>Colour me in: ${esc(it.animal)}</h3><p style="margin:4px 0 10px">${{easy:'Easy',medium:'Medium',hard:'Hard'}[it.level]}</p><img src="${esc(it.src)}" alt="Colouring page: ${esc(it.animal)}" style="width:100%;height:auto;display:block;border:1px solid #ddd">
+    ${DOTS[Object.keys(DOTS).find(k=>DOTS[k].label.toLowerCase().includes(it.animal.toLowerCase()))||'']?.colours?`<p style="margin:8px 0 0"><b>Real colours:</b> ${esc(DOTS[Object.keys(DOTS).find(k=>DOTS[k].label.toLowerCase().includes(it.animal.toLowerCase()))].colours)}</p>`:''}
+    <p class="meta" style="margin:4px 0 0">${esc(it.credit)}</p>`:'<p>No illustrated pages yet.</p>';
+  }else if(st.pzType==='colour'){
+    const sh=DOTS[st.pzShape];
+    sheet=`<h3>Colour me in: ${esc(sh.label)}</h3>${colouringSvg(st.pzShape,st.pzColour==='detailed')}
+    <p class="${big?'lp':''}" style="margin:8px 0 0"><b>Real colours:</b> ${esc(sh.colours)}</p><p class="${big?'lp':''}" style="margin:4px 0 0"><b>Did you know?</b> ${esc(sh.fact)}</p><p class="meta" style="margin:4px 0 0">${silCredit(st.pzShape)}</p>`;
+  }else{
+    const birds=D.garden.filter(g=>g.group==='bird'&&!g.introduced).slice(0,big?10:12);
+    sheet=`<h3>Birds from my window</h3><p style="margin:4px 0 10px">Make a mark each day for each bird you see. Week starting ____________</p>
+    <table class="ktable t ${big?'lp':''}"><thead><tr><th>Bird</th>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${birds.map(b=>`<tr><td><b>${esc(b.name.replace(/\(.*?\)/,''))}</b></td>${'<td></td>'.repeat(7)}</tr>`).join('')}<tr><td><b>Something else</b></td>${'<td></td>'.repeat(7)}</tr></tbody></table>
+    <p style="margin:10px 0 0"><b>Which bird visited most this week?</b> ____________________</p>`;
+  }
+  app.innerHTML=`<div class="detail noprint" style="padding-top:24px">
+    <div class="chips" role="group" aria-label="Who for">${chip('pzFor','kids',"Children's",st.pzFor)}${chip('pzFor','large','Large print',st.pzFor)}</div>
+    <div class="chips" role="group" aria-label="Activity" style="margin-top:8px">${chip('pzType','wordsearch','Wordsearch',st.pzType)}${chip('pzType','crossword','Crossword',st.pzType)}${chip('pzType','dots','Dot-to-dot',st.pzType)}${chip('pzType','colour','Colouring in',st.pzType)}${chip('pzType','tally','Birds from my window',st.pzType)}</div>
+    ${st.pzType==='wordsearch'||st.pzType==='crossword'?`<div style="margin-top:12px"><label for="pzTheme">Theme</label><select id="pzTheme" style="max-width:22rem">${Object.entries(PZ_THEMES).map(([k,[l]])=>`<option value="${k}"${k===st.pzTheme?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`:''}
+    ${st.pzType==='dots'?`<div class="chips" role="group" aria-label="Level" style="margin-top:8px">${chip('pzLevel','easy','Easy',st.pzLevel)}${chip('pzLevel','medium','Medium',st.pzLevel)}${chip('pzLevel','hard','Hard',st.pzLevel)}</div>
+    <div class="chips" role="group" aria-label="Picture" style="margin-top:8px">${Object.keys(DOTS).map((k,i)=>chip('pzShape',k,'Picture '+(i+1)+(SIMPLE_SHAPES.includes(k)?'':' ★'),st.pzShape)).join('')}</div><p class="meta" style="margin:4px 0 0">★ trickier pictures</p>`:''}
+    ${st.pzType==='colour'?`<div class="chips" role="group" aria-label="Style" style="margin-top:8px">${chip('pzColour','simple','Simple (young children)',st.pzColour)}${chip('pzColour','detailed','Detailed (older kids and adults)',st.pzColour)}${chip('pzColour','illus','Illustrated pages',st.pzColour)}</div>
+    ${st.pzColour==='illus'?`<div class="chips" role="group" aria-label="Illustration" style="margin-top:8px">${['easy','medium','hard'].map(lv=>(D.illustrations||[]).filter(x=>x.level===lv).map(x=>chip('pzIllus',x.id,`${x.animal} (${{easy:'Easy',medium:'Medium',hard:'Hard'}[lv]})`,st.pzIllus||(D.illustrations[0]||{}).id)).join('')).join('')}</div><p class="meta" style="margin:4px 0 0">More illustrated pages will be added here, sorted Easy, Medium and Hard.</p>`
+    :`<div class="chips" role="group" aria-label="Animal" style="margin-top:8px">${Object.entries(DOTS).map(([k,v])=>chip('pzShape',k,v.label,st.pzShape)).join('')}</div>`}`:''}
+    <div class="chips" style="margin-top:12px">${st.pzType==='wordsearch'||st.pzType==='crossword'?`<button type="button" class="chip" id="pzNew">New puzzle</button>`:''}${st.pzType!=='tally'&&st.pzType!=='colour'?`<button type="button" class="chip" id="pzAns" aria-pressed="${!!st.pzAns}">Show answers</button>`:''}<button type="button" class="chip" id="printBtn">Print</button></div>
+  </div>
+  <div class="sheet ${big?'lpsheet':''}">${sheet}<p style="font-size:12px;margin:14px 0 0">Draft for testing: facts still to be checked.</p></div>`;
+  app.querySelectorAll('[data-pz]').forEach(b=>b.addEventListener('click',()=>{st[b.dataset.pz]=b.dataset.v;st.pzAns=false;puzzlesPage()}));
+  const t=document.getElementById('pzTheme');if(t)t.addEventListener('change',e=>{st.pzTheme=e.target.value;st.pzAns=false;puzzlesPage()});
+  const nb=document.getElementById('pzNew');if(nb)nb.addEventListener('click',()=>{st.pzSeed++;st.pzAns=false;puzzlesPage()});
+  const ab=document.getElementById('pzAns');if(ab)ab.addEventListener('click',()=>{st.pzAns=!st.pzAns;puzzlesPage()});
+  document.getElementById('printBtn').addEventListener('click',()=>{try{window.print()}catch(e){}});
+}
+function box(){return '<span class="kb"></span>'}
+
+function wireDetail(){
+  const m=document.getElementById('month2');
+  if(m)m.addEventListener('change',e=>{st.month=+e.target.value;route(true)});
+  app.querySelectorAll('[data-goregion]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.region=a.dataset.goregion;st.q='';st.type='all';location.hash='';route()}));
+}
+function aboutPage(){
+  detailHead('About this site','About Queensland wildlife finder','A free guide to finding Australian wildlife in Queensland: places, walks, animals, garden visitors, rock pools and activities for kids.');
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  <section class="sec"><h2>This is a draft</h2><div class="box warnbox">The content on this site is still being checked by local naturalists and other experts. Please don't rely on it alone to plan a trip or to stay safe.</div></section>
+  <section class="sec"><h2>General information only</h2><p style="margin:0">This site gives general information about wildlife and places in Queensland. It isn't safety, medical or legal advice. Animals move, seasons change, and parks and tracks can close at short notice.</p></section>
+  <section class="sec"><h2>Before you go</h2><ul>
+    <li>Check park alerts and closures with Queensland Parks and Wildlife Service.</li>
+    <li>Follow all crocodile, stinger and other warning signs.</li>
+    <li>Check the weather and fire danger for the day.</li>
+    <li>Tell someone where you are going and when you will be back.</li></ul></section>
+  <section class="sec"><h2>Help</h2><div class="box carebox"><b>In an emergency call 000.</b><br>Injured wildlife in Queensland: call 1300 ANIMAL (1300 264 625).</div></section>
+  <section class="sec"><h2>Photos and pictures</h2><p style="margin:0">Every photo is free to use and is credited to the person who took it. See <a href="#credits">photo and picture credits</a>.</p></section>
+  <section class="sec"><h2>Your privacy</h2><p style="margin:0">This site doesn't collect your details or track you. <a href="#privacy">Read more about privacy</a>.</p></section>
+  </div>`;
+}
+function privacyPage(){
+  detailHead('About this site','Privacy','The short version: we don\u2019t collect anything about you.');
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  <section class="sec"><h2>What we collect</h2><p style="margin:0">Nothing. There are no accounts, no sign-up forms, no cookies, no analytics and no advertising. Your searches and choices stay in your browser and are not sent to us.</p></section>
+  <section class="sec"><h2>Who hosts the site</h2><p style="margin:0">The site is hosted on GitHub Pages. Like any web host, GitHub may keep basic technical logs, such as IP addresses, to keep the service running and secure. See GitHub\u2019s privacy statement for details.</p></section>
+  <section class="sec"><h2>Fonts</h2><p style="margin:0">The site\u2019s lettering is loaded from Google Fonts, so your browser asks Google\u2019s servers for the font files. Google says it doesn\u2019t use this to build profiles or show ads.</p></section>
+  <section class="sec"><h2>Links to other sites</h2><p style="margin:0">Photo credits and some pages link to other websites, such as iNaturalist and Wikimedia Commons. Those sites have their own privacy policies.</p></section>
+  </div>`;
+}
+function creditsPage(){
+  detailHead('About this site','Photo and picture credits','Thank you to everyone who shares their photos and drawings for free.');
+  const rows=[];['species','garden','rockpool'].forEach(k=>(D[k]||[]).forEach(x=>{if(x.photo&&!rows.some(r=>r.photo.src===x.photo.src))rows.push(x)}));
+  rows.sort((a,b)=>a.name.localeCompare(b.name));
+  const sil=Object.entries(D.art||{}).filter(([k,a])=>a&&a.page);
+  app.innerHTML=`<div class="detail" style="padding-top:24px">
+  <section class="sec"><h2>Photos</h2><p style="margin:0">Photos are public domain, CC0 or CC BY. CC BY photos are used under the licence shown and may have been resized or cropped.</p>
+  <ul>${rows.map(x=>{const f=x.photo;return `<li><b>${esc(x.name)}</b>: ${esc(f.artist)} · <a href="${esc(f.licence_url||f.page)}">${esc(f.licence)}</a> · <a href="${esc(f.page)}">${esc(f.source||'Wikimedia Commons')}</a></li>`}).join('')}</ul></section>
+  ${sil.length?`<section class="sec"><h2>Animal outlines</h2><p style="margin:0">Outlines used in puzzles and colouring sheets come from PhyloPic.</p><ul>${sil.map(([k])=>`<li>${esc(k.replace(/-/g,' '))}: ${silCredit(k)}</li>`).join('')}</ul></section>`:''}
+  <section class="sec"><h2>Illustrated colouring pages</h2><p style="margin:0">Made with ChatGPT (OpenAI) for this site.</p></section>
+  </div>`;
+}
+function route(keepScroll){
+  const h=location.hash.slice(1);
+  let m;
+  if((m=h.match(/^place-([a-z0-9-]+)$/))&&P.find(p=>p.id===m[1]))placePage(P.find(p=>p.id===m[1]));
+  else if((m=h.match(/^animal-([a-z0-9-]+)$/))&&S[m[1]])animalPage(S[m[1]]);
+  else if(h==='kids')kidsPage();
+  else if(h==='about')aboutPage();
+  else if(h==='privacy')privacyPage();
+  else if(h==='credits')creditsPage();
+  else if(h==='insects')insectsPage();
+  else if(h==='puzzles')puzzlesPage();
+  else if((m=h.match(/^rock-([a-z0-9-]+)$/))&&D.rockpool.find(g=>g.id===m[1]))gardenPage(D.rockpool.find(g=>g.id===m[1]));
+  else if((m=h.match(/^guide-([a-z0-9-]+)$/))&&D.guides.find(g=>g.id===m[1]))guidePage(D.guides.find(g=>g.id===m[1]));
+  else if((m=h.match(/^garden-([a-z0-9-]+)$/))&&D.garden.find(g=>g.id===m[1]))gardenPage(D.garden.find(g=>g.id===m[1]));
+  else home();
+  if(!keepScroll&&h)window.scrollTo(0,0);
+}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  D=d;d.regions.forEach(r=>R[r.id]=r);d.species.forEach(s=>S[s.id]=s);P=d.places;
+  addEventListener('hashchange',()=>route());route();
+}).catch(()=>{app.innerHTML='<div class="empty" style="margin-top:40px">The wildlife data didn\'t load. Check your connection and reload the page.</div>'});
+}
+</script>
+
+</body></html>
