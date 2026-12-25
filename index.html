@@ -152,7 +152,7 @@ const KIND={walk:'Walk',place:'Place',water:'Best seen on a tour or boat',sanctu
 const GROUP={mammal:'Mammal',bird:'Bird',reptile:'Reptile',frog:'Frog',marine:'Sea life',other:'Insects and more'};
 const ACTIVE={diurnal:'Active by day',nocturnal:'Active at night',crepuscular:'Active at dawn and dusk'};
 const TYPES=[['all','Everything'],['places','Places'],['walk','Walks'],['water','Tours and boats'],['animals','Animals']];
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v??'').replace(/\s*\((?:check|confirm|to check)\)/gi,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={q:'',month:0,region:'',type:'all',moreP:false,moreA:false};
 let D=null,R={},S={},P=[];
 const app=document.getElementById('app');
@@ -247,6 +247,7 @@ function detailHead(kicker,title,sub){
 function monthPick(){return `<label for="month2">Month of your visit</label><select id="month2" style="max-width:22rem"><option value="0">Any month</option>${MONTHS.map((m,i)=>`<option value="${i+1}"${st.month===i+1?' selected':''}>${m}</option>`).join('')}</select>`}
 
 function crocBox(rid){const c=R[rid].croc_country;if(!c)return '';return `<div class="box warnbox"><b>${c==='part'?'Parts of this region are croc country.':'This is croc country.'}</b> Saltwater crocodiles may be in any river, creek, beach or swamp. <a href="#guide-crocs">Be Crocwise</a></div>`}
+function lm(t){t=String(t||'').replace(/\s*\((check|confirm)\)\s*$/i,'').trim();if(!t||/^check$/i.test(t))return '';return t==='QPWS'?'Queensland Parks and Wildlife Service':t.replace(/\bQPWS\b/,'Queensland Parks and Wildlife Service')}
 function placePage(p){
   const r=R[p.region];detailHead(`${KIND[p.kind]} · ${r.name}`,p.name,p.summary);
   const v=visibleAt(p),hidden=p.species.filter(e=>e.show_at==='region');
@@ -257,13 +258,13 @@ function placePage(p){
   <section class="sec"><h2>What you might see here</h2><div class="list">${v.map(e=>{const s=S[e.id];return `<a class="li" href="#animal-${s.id}"><span><b>${esc(s.name)}</b><span class="meta">${esc(e.season)} · ${esc(e.time)}</span>${e.show_at==='place-if-approved'?'<span class="tag unk" style="margin-top:4px">Needs your approval to show at this place</span>':''}</span>${status(e.months)}</a>`}).join('')}</div>
   ${hidden.length?`<div class="box softbox"><b>Also in this region:</b> ${hidden.map(e=>`<a href="#animal-${e.id}">${esc(S[e.id].name)}</a>`).join(', ')}. To protect them, we only show the region, never the exact place.</div>`:''}</section>
   ${w?`<section class="sec"><h2>The walk</h2><div class="facts">
-    <div class="fact"><span>Length</span>${esc({short:'Short (under about an hour)','half-day':'Half a day','full-day':'A full day'}[w.length]||'To check')}</div>
-    <div class="fact"><span>Distance</span>${w.distance_km?esc(w.distance_km+' km'):'To add from QPWS'}</div>
-    <div class="fact"><span>Time</span>${w.time?esc(w.time):'To add from QPWS'}</div>
-    <div class="fact"><span>How hard</span>${w.grade?esc(w.grade):'To add from QPWS'}</div></div>${w.note?`<p style="margin:0">${esc(w.note)}</p>`:''}</section>`:''}
-  <section class="sec"><h2>Before you go</h2><div class="box carebox"><ul>${p.before_you_go.map(b=>`<li>${esc(b)}</li>`).join('')}<li><b>In an emergency call 000.</b></li></ul></div></section>
-  <section class="sec"><h2>About this place</h2><div class="facts"><div class="fact"><span>Looked after by</span>${esc(p.land_manager)}</div><div class="fact"><span>Traditional Owners</span>${esc(p.traditional_owners)}</div><div class="fact"><span>Region</span><a href="#" data-goregion="${p.region}">${esc(r.name)}</a></div></div></section>
-  <details class="sec"><summary>Still to check before this goes live (${p.to_check.length})</summary><ul>${p.to_check.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+    <div class="fact"><span>Length</span>${esc(w.label||{short:'Short (under about an hour)','half-day':'Half a day','full-day':'A full day'}[w.length]||'Varies')}</div>
+    ${w.distance_km?`<div class="fact"><span>Distance</span>${esc(w.distance_km+' km'+(w.return?' return':''))}</div>`:''}
+    ${w.time?`<div class="fact"><span>Time</span>${esc(w.time)}</div>`:''}
+    ${w.grade?`<div class="fact"><span>How hard</span>${esc(w.grade)}</div>`:''}</div>${w.note?`<p style="margin:0">${esc(w.note)}</p>`:''}</section>`:''}
+  <section class="sec"><h2>Before you go</h2><div class="box carebox"><ul>${p.before_you_go.filter(b=>!/\(check\)/i.test(b)).map(b=>`<li>${esc(b)}</li>`).join('')}${/^https:\/\//.test(p.official_url||'')?`<li><a href="${esc(p.official_url)}">Check the official page for alerts and closures</a></li>`:''}<li><b>In an emergency call 000.</b></li></ul></div></section>
+  <section class="sec"><h2>About this place</h2><div class="facts">${lm(p.land_manager)?`<div class="fact"><span>Looked after by</span>${esc(lm(p.land_manager))}</div>`:''}${p.traditional_owners&&!/to find|to check|\?/i.test(p.traditional_owners)?`<div class="fact"><span>Traditional Owners</span>${esc(p.traditional_owners)}</div>`:''}<div class="fact"><span>Region</span><a href="#" data-goregion="${p.region}">${esc(r.name)}</a></div></div></section>
+  ${(p.sources||[]).filter(x=>/^https:\/\//.test(x.url)).length?`<section class="sec"><h2>Sources</h2><p class="meta" style="margin:0">Walk details and rules come from these official pages${p.checked?`, checked ${esc(p.checked)}`:''}. Things change, so check them before you go.</p><ul>${p.sources.filter(x=>/^https:\/\//.test(x.url)).map(x=>`<li><a href="${esc(x.url)}">${esc(x.title)}</a></li>`).join('')}</ul></section>`:''}
   </div>`;
   wireDetail();
 }
